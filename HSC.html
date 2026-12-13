@@ -104,6 +104,9 @@
           <span aria-hidden="true">📷</span>
           <span class="hidden xs:inline sm:inline">Geo-Cam</span>
         </button>
+        <button id="resetDemoBtn" type="button" title="Reset saved demo data" class="px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold border border-slate-200 transition">
+          ↺ Reset
+        </button>
       </div>
     </div>
 
@@ -307,7 +310,7 @@
         <div>
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 mb-1">Act • Real-World Habits</span>
           <h2 class="text-lg sm:text-xl font-extrabold">Five Civic Missions</h2>
-          <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">Complete everyday actions for one-time XP. Add optional photo &amp; location proof — marked <strong>"Pending verification"</strong>.</p>
+          <p class="text-xs sm:text-sm text-emerald-100 mt-0.5">Complete everyday actions for one-time XP. <strong>Geo-Camera photo proof is required</strong> to submit — marked <strong>"Pending verification"</strong>.</p>
         </div>
         <div class="bg-white/15 backdrop-blur rounded-xl px-4 py-2.5 text-center shrink-0">
           <div id="missionsCompletedStat" class="text-xl font-black tabular-nums">0 / 5</div>
@@ -541,7 +544,7 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Report a Local Civic Issue</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5">Log neighbourhood waste pileups, water leaks, or damaged public property with optional geo-tagged evidence.</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5">Log neighbourhood waste pileups, water leaks, or damaged public property with required geo-tagged photo evidence.</p>
 
         <form id="reportForm" class="space-y-4">
           <!-- Category Chips -->
@@ -583,8 +586,8 @@
           <div class="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-bold text-emerald-950">Geo-Tagged Photo &amp; GPS Location (Optional)</div>
-                <p class="text-[11px] text-emerald-800 mt-0.5">Use Geo-Camera to stamp coordinates &amp; time, or upload a photo.</p>
+                <div class="text-xs font-bold text-emerald-950">Geo-Tagged Photo &amp; GPS Location <span class="text-rose-600">* Required</span></div>
+                <p class="text-[11px] text-emerald-800 mt-0.5">Snap a stamped Geo-Camera photo (or upload one) before submitting your demo report.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="reportOpenGeoCamBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
@@ -723,10 +726,11 @@
 
       <!-- Viewfinder -->
       <div class="relative bg-black">
+        <video id="geoLiveVideo" autoplay playsinline muted class="hidden w-full h-56 object-cover"></video>
         <canvas id="geoPreviewCanvas" width="640" height="400" class="w-full h-56 object-cover block"></canvas>
         <!-- GPS HUD Overlay -->
         <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-          <span class="px-2 py-0.5 rounded bg-black/65 text-[10px] font-mono text-emerald-300 border border-emerald-500/40">GPS LOCKED (DEMO)</span>
+          <span id="geoCamModeBadge" class="px-2 py-0.5 rounded bg-black/65 text-[10px] font-mono text-emerald-300 border border-emerald-500/40">GPS LOCKED (DEMO)</span>
           <span id="geoHudTime" class="px-2 py-0.5 rounded bg-black/65 text-[10px] font-mono text-slate-200"></span>
         </div>
         <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-black/70 backdrop-blur-sm rounded-xl px-3 py-2 border border-white/15 pointer-events-none">
@@ -759,8 +763,11 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button id="geoLiveCamToggleBtn" type="button" class="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold transition">
+            🎥 Live Cam
+          </button>
           <label class="flex-1 cursor-pointer text-center px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold transition">
-            📁 Upload / Device Cam
+            📁 Upload Photo
             <input id="geoFileUpload" type="file" accept="image/*" capture="environment" class="hidden" />
           </label>
           <button id="geoSnapBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition">
@@ -776,6 +783,18 @@
             <button id="geoAttachToMissionBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Attach to Mission</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: RESET DEMO DATA ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <h3 class="text-base font-extrabold text-slate-900">Reset Saved Demo Data?</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">This clears your locally saved XP, quizzes, missions, redeemed vouchers, and demo reports from <code>localStorage</code> so you can start a fresh walkthrough.</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Reset Everything</button>
       </div>
     </div>
   </div>
@@ -1213,6 +1232,81 @@
       sessionActions: 0
     };
 
+    const STORAGE_KEY = "civicchamp_demo_state_v1";
+    const DEFAULT_COMPLAINTS = JSON.parse(JSON.stringify(state.complaints));
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          xp: state.xp,
+          availablePoints: state.availablePoints,
+          pledgeTaken: state.pledgeTaken,
+          completedQuizzes: state.completedQuizzes,
+          watchedVideos: state.watchedVideos,
+          missionsSubmitted: state.missionsSubmitted,
+          geoUsed: state.geoUsed,
+          goalPerkId: state.goalPerkId,
+          redeemedVouchers: state.redeemedVouchers,
+          complaints: state.complaints,
+          sessionActions: state.sessionActions
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.xp === "number") state.xp = parsed.xp;
+        if (typeof parsed.availablePoints === "number") state.availablePoints = parsed.availablePoints;
+        if (typeof parsed.pledgeTaken === "boolean") state.pledgeTaken = parsed.pledgeTaken;
+        if (parsed.completedQuizzes && typeof parsed.completedQuizzes === "object") state.completedQuizzes = parsed.completedQuizzes;
+        if (parsed.watchedVideos && typeof parsed.watchedVideos === "object") state.watchedVideos = parsed.watchedVideos;
+        if (parsed.missionsSubmitted && typeof parsed.missionsSubmitted === "object") state.missionsSubmitted = parsed.missionsSubmitted;
+        if (typeof parsed.geoUsed === "boolean") state.geoUsed = parsed.geoUsed;
+        if (typeof parsed.goalPerkId === "string") state.goalPerkId = parsed.goalPerkId;
+        if (Array.isArray(parsed.redeemedVouchers)) state.redeemedVouchers = parsed.redeemedVouchers;
+        if (Array.isArray(parsed.complaints) && parsed.complaints.length > 0) state.complaints = parsed.complaints;
+        if (typeof parsed.sessionActions === "number") state.sessionActions = parsed.sessionActions;
+      } catch (err) {
+        // Ignore corrupt or blocked storage
+      }
+    }
+
+    function resetDemoData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignore storage errors
+      }
+      state.xp = 0;
+      state.availablePoints = 0;
+      state.pledgeTaken = false;
+      state.completedQuizzes = {};
+      state.watchedVideos = {};
+      state.missionsSubmitted = {};
+      state.missionDraftEvidence = {};
+      state.geoUsed = false;
+      state.lastGeoCapture = null;
+      state.reportEvidence = null;
+      state.goalPerkId = "perk-metro";
+      state.redeemedVouchers = [];
+      state.complaints = JSON.parse(JSON.stringify(DEFAULT_COMPLAINTS));
+      state.sessionActions = 0;
+      state.quizSession = { index: 0, selected: null, score: 0, finished: false };
+      const pledgeBtn = document.getElementById("waterPledgeBtn");
+      pledgeBtn.textContent = "Take Pledge (+25 XP)";
+      pledgeBtn.className = "shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition";
+      document.getElementById("reportSuccessBox").classList.add("hidden");
+      updateHeaderAndCounters();
+      switchTab("home");
+      showToast("↺ Demo data reset!");
+    }
+
     // ==================== UTILITIES ====================
     function showToast(msg) {
       const container = document.getElementById("toastContainer");
@@ -1260,6 +1354,7 @@
       state.availablePoints += amount;
       state.sessionActions += 1;
       const newLevel = getLevelInfo(state.xp).current.level;
+      saveStateToStorage();
       updateHeaderAndCounters();
       if (newLevel > prevLevel) {
         celebrate();
@@ -1568,8 +1663,11 @@
                 <span class="text-[11px] font-semibold text-emerald-700">One-time XP awarded</span>
               </div>
             ` : `
-              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
-                <div class="text-[11px] font-bold text-slate-700">Optional Photo &amp; Location Evidence</div>
+              <div class="rounded-xl bg-slate-50 border ${draft.photoData ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-[11px] font-bold text-slate-700">Geo-Camera Photo Proof <span class="text-rose-600">* Required</span></div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${draft.photoData ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${draft.photoData ? '✓ Photo Ready' : 'Photo Needed'}</span>
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" data-mission-geocam="${m.id}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
                     📷 Snap Geo-Photo
@@ -1585,17 +1683,17 @@
 
                 ${(draft.photoData || draft.location) ? `
                   <div class="flex items-center gap-2.5 pt-1">
-                    ${draft.photoData ? `<img src="${draft.photoData}" alt="Evidence preview" class="w-14 h-10 rounded-lg object-cover border border-slate-300" />` : ''}
+                    ${draft.photoData ? `<img src="${draft.photoData}" alt="Evidence preview" class="w-14 h-10 rounded-lg object-cover border border-emerald-300" />` : ''}
                     <div class="text-[11px] text-emerald-800 font-medium">
-                      ${draft.photoData ? '✓ Photo attached' : ''} ${draft.location ? `• 📍 ${draft.location}` : ''}
+                      ${draft.photoData ? '✓ Photo attached' : '⚠️ Photo still required'} ${draft.location ? `• 📍 ${draft.location}` : ''}
                     </div>
                   </div>
                 ` : ''}
 
                 <div class="pt-1 flex items-center justify-between gap-2">
                   <span class="text-[11px] text-slate-500">Status after submit: <strong>Pending verification</strong></span>
-                  <button type="button" data-submit-mission="${m.id}" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shadow-sm transition">
-                    Complete Mission (+${m.xp} XP)
+                  <button type="button" data-submit-mission="${m.id}" class="px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition ${draft.photoData ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-slate-200 text-slate-500 hover:bg-slate-300'}">
+                    ${draft.photoData ? `Complete Mission (+${m.xp} XP)` : 'Snap Photo to Submit'}
                   </button>
                 </div>
               </div>
@@ -1640,6 +1738,11 @@
           if (state.missionsSubmitted[mid]) return;
           const mission = MISSIONS.find(m => m.id === mid);
           const draft = state.missionDraftEvidence[mid] || {};
+          if (!draft.photoData) {
+            showToast("📷 Photo proof is required! Opening Geo-Camera...");
+            openGeoCamModal(mid);
+            return;
+          }
           const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           state.missionsSubmitted[mid] = {
             status: "Pending verification",
@@ -1892,6 +1995,7 @@
         code,
         redeemedAt: `Today, ${now}`
       });
+      saveStateToStorage();
       celebrate();
       showToast(`🎟️ Redeemed! Demo code: ${code}`);
       renderRewards();
@@ -2132,6 +2236,50 @@
 
     // ==================== GEO-CAMERA MODAL ====================
     let geoUploadedImgObj = null;
+    let geoMediaStream = null;
+
+    function stopLiveCamera() {
+      if (geoMediaStream) {
+        geoMediaStream.getTracks().forEach(t => t.stop());
+        geoMediaStream = null;
+      }
+      const vid = document.getElementById("geoLiveVideo");
+      const cvs = document.getElementById("geoPreviewCanvas");
+      const badge = document.getElementById("geoCamModeBadge");
+      const btn = document.getElementById("geoLiveCamToggleBtn");
+      if (vid) {
+        vid.srcObject = null;
+        vid.classList.add("hidden");
+      }
+      if (cvs) cvs.classList.remove("hidden");
+      if (badge) badge.textContent = "GPS LOCKED (DEMO)";
+      if (btn) btn.textContent = "🎥 Live Cam";
+    }
+
+    async function toggleLiveCamera() {
+      if (geoMediaStream) {
+        stopLiveCamera();
+        drawGeoCanvas();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Live camera unavailable in this browser — using Demo Geo-Camera");
+        return;
+      }
+      try {
+        geoMediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        const vid = document.getElementById("geoLiveVideo");
+        const cvs = document.getElementById("geoPreviewCanvas");
+        vid.srcObject = geoMediaStream;
+        vid.classList.remove("hidden");
+        cvs.classList.add("hidden");
+        document.getElementById("geoCamModeBadge").textContent = "LIVE CAMERA • GPS";
+        document.getElementById("geoLiveCamToggleBtn").textContent = "⏹ Stop Cam";
+        showToast("🎥 Live camera active! Tap Snap Geo-Photo.");
+      } catch (err) {
+        showToast("Camera permission blocked — using Demo Geo-Camera");
+      }
+    }
 
     function drawGeoCanvas() {
       const canvas = document.getElementById("geoPreviewCanvas");
@@ -2179,6 +2327,11 @@
     function snapGeoPhoto() {
       const canvas = document.getElementById("geoPreviewCanvas");
       const ctx = canvas.getContext("2d");
+      const vid = document.getElementById("geoLiveVideo");
+      if (geoMediaStream && vid && !vid.classList.contains("hidden") && vid.videoWidth > 0) {
+        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+        stopLiveCamera();
+      }
       const locVal = document.getElementById("geoLocalitySelect").value.split("|");
       const locality = locVal[0];
       const coords = locVal[1];
@@ -2198,6 +2351,7 @@
       state.lastGeoCapture = { photoData: dataUrl, locality, coords, timestamp: nowStr };
       if (!state.geoUsed) {
         state.geoUsed = true;
+        saveStateToStorage();
         showToast("📷 Geo-Photo stamped! Geo-Scout badge unlocked!");
       } else {
         showToast("📷 Geo-Photo stamped with GPS & timestamp!");
@@ -2266,8 +2420,10 @@
 
       // Geo-Camera modal events
       document.getElementById("closeGeoCamBtn").addEventListener("click", () => {
+        stopLiveCamera();
         document.getElementById("geoCamModal").classList.add("hidden");
       });
+      document.getElementById("geoLiveCamToggleBtn").addEventListener("click", toggleLiveCamera);
       document.getElementById("geoLocalitySelect").addEventListener("change", drawGeoCanvas);
       document.getElementById("geoSceneSelect").addEventListener("change", () => {
         geoUploadedImgObj = null;
@@ -2378,6 +2534,11 @@
         const landmark = document.getElementById("reportLandmark").value.trim();
         const description = document.getElementById("reportDescription").value.trim();
         if (!landmark || !description) return;
+        if (!state.reportEvidence || !state.reportEvidence.photoData) {
+          showToast("📷 Geo-Camera photo is required to submit a report!");
+          openGeoCamModal(null);
+          return;
+        }
 
         const randNum = Math.floor(1000 + Math.random() * 9000);
         const refId = `CC-2026-${randNum}`;
@@ -2456,6 +2617,21 @@
         state.baseLiveCounter += Math.floor(Math.random() * 2);
         updateHeaderAndCounters();
       }, 6500);
+
+      // Reset demo modal wiring
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.remove("hidden");
+      });
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("hidden");
+      });
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("hidden");
+        resetDemoData();
+      });
+
+      // Hydrate saved demo state from localStorage
+      loadStateFromStorage();
 
       // Initial render
       updateHeaderAndCounters();
